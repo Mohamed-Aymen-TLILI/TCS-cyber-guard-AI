@@ -1,51 +1,51 @@
 # TCS-cyber-guard-AI
 
-**Cyber Guard — vérifier un message suspect et contribuer à la protection collective.**
+**Cyber Guard — check suspicious messages and help protect your community.**
 
-MVP pour le Lausanne Swiss AI Weeks Hackathon. Analyse de textes, liens, numéros, captures et emails avec Apertus ; recommandations, signalements volontaires et tendances communautaires. Prototype indépendant, sans affirmation d’affiliation officielle au TCS.
+MVP for the Lausanne Swiss AI Weeks Hackathon. Analyze text, links, phone numbers, screenshots and emails with Apertus, receive recommendations, submit voluntary reports and explore community trends. This is an independent prototype and does not claim official affiliation with TCS.
 
-## Fonctionnalités
+## Features
 
-- Texte, URL, numéro, capture, caméra et import manuel `.eml`.
-- OCR, masquage des identifiants courants et relecture avant IA pour les images et emails.
-- Réponses IA structurées et validées, recommandations et incertitude explicite.
-- Alertes et statistiques filtrées par période, canton et risque.
-- Bibliothèque privée de tests, séparée des signalements communautaires.
-- Français, anglais, allemand, italien et romanche ; Expo Go et navigateur.
+- Text, URL and phone number submissions, screenshots, camera capture and manual `.eml` import.
+- OCR, masking of common identifiers and text review before AI processing of images and emails.
+- Validated structured AI responses, actionable recommendations and explicit uncertainty.
+- Alerts and statistics filtered by date range, canton and risk.
+- A private test library, separate from community reports.
+- English, French, German, Italian and Romansh interfaces; Expo Go and browser support.
 
-## Installer sur un autre ordinateur
+## Install on another computer
 
-### Prérequis
+### Prerequisites
 
-Git, Docker Desktop avec conteneurs Linux, Node.js 24 LTS et npm. Ports disponibles : 8080 (API), 8082 (web), 5433 (PostgreSQL local), et 8081 pour Expo. Java 21 est nécessaire uniquement pour développer ou tester le backend hors Docker ; Maven est fourni par le wrapper.
+Git, Docker Desktop with Linux containers, Node.js 24 LTS and npm. Available ports: 8080 (API), 8082 (web), 5433 (local PostgreSQL) and 8081 (Expo). Java 21 is required only to develop or test the backend outside Docker; the Maven wrapper is included.
 
-Cloner le dépôt privé puis ouvrir un terminal à sa racine. Le premier build télécharge les dépendances et peut prendre plusieurs minutes.
+Clone the private repository and open a terminal at its root. The first build downloads dependencies and may take several minutes.
 
-### 1. Backend
+### 1. Start the backend
 
-Créer `.env` à partir de `.env.example`, sans écraser une configuration existante.
+Create `.env` from `.env.example` without overwriting an existing configuration.
 
-Windows PowerShell :
+Windows PowerShell:
 
 ```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d --build
 ```
 
-macOS / Linux :
+macOS / Linux:
 
 ```sh
 test -f .env || cp .env.example .env
 docker compose up -d --build
 ```
 
-Ouvrir [le contrôle de santé](http://localhost:8080/api/health) : réponse attendue `{"status":"UP"}`. En cas de problème : `docker compose ps` et `docker compose logs --tail 80 backend`.
+Open the [health endpoint](http://localhost:8080/api/health). Expected response: `{"status":"UP"}`. To troubleshoot, run `docker compose ps` and `docker compose logs --tail 80 backend`.
 
-Le mode initial **demo** fonctionne sans clé API : heuristique et données synthétiques explicitement identifiées, sans analyse IA réelle.
+The initial **demo** mode works without an API key. It uses a heuristic and explicitly labeled synthetic data, without calling a real AI model.
 
-### 2. Interface navigateur — le plus simple pour le jury
+### 2. Browser interface — the easiest option for the jury
 
-Dans un deuxième terminal, à la racine :
+In a second terminal, starting at the repository root:
 
 ```sh
 cd mobile
@@ -53,105 +53,105 @@ npm ci
 npm run team
 ```
 
-Ouvrir [l’application](http://localhost:8082). Garder Docker et ce terminal ouverts.
+Open the [application](http://localhost:8082). Keep Docker running and leave this terminal open.
 
-Sur chaque téléphone : même Wi-Fi puis `http://ADRESSE_IP_DU_PC:8082` dans Safari ou Chrome. Aucun compte Expo nécessaire. Le serveur affiche les adresses disponibles ; choisir celle du Wi-Fi, pas VirtualBox ou WSL. Si nécessaire, autoriser le port 8082 dans le pare-feu sur le réseau privé uniquement.
+On each phone, connect to the same Wi-Fi and open `http://YOUR_PC_IP:8082` in Safari or Chrome. No Expo account is required. The server prints available addresses; choose the Wi-Fi address, not a VirtualBox or WSL address. If necessary, allow port 8082 through the firewall for private networks only.
 
-### 3. Analyse réelle avec Apertus
+### 3. Live analysis with Apertus
 
-Modifier localement le `.env` **racine** :
+Edit the **root** `.env` locally:
 
 ```dotenv
 AI_MODE=live
-PUBLICAI_API_KEY=VOTRE_CLE_LOCALE
+PUBLICAI_API_KEY=YOUR_LOCAL_API_KEY
 PUBLICAI_BASE_URL=https://api.publicai.co/v1
 PUBLICAI_MODEL=swiss-ai/apertus-v1.5-8b
 PUBLICAI_USER_AGENT=TCS-cyber-guard-AI/0.1 Lausanne-Hackathon
-FINGERPRINT_KEY=VOTRE_SECRET_ALEATOIRE_DE_32_CARACTERES_MINIMUM
+FINGERPRINT_KEY=YOUR_RANDOM_SECRET_AT_LEAST_32_CHARACTERS
 ```
 
-Remplacer les valeurs indicatives. Générer un secret avec Node.js :
+Replace the placeholder values. Generate a random secret with Node.js:
 
 ```sh
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Copier ce résultat dans `FINGERPRINT_KEY`, puis :
+Copy the output into `FINGERPRINT_KEY`, then run:
 
 ```sh
 docker compose up -d --force-recreate backend
 ```
 
-La clé API reste sur le serveur : jamais dans Git ni dans `EXPO_PUBLIC_*`. Le serveur refuse la clé d’empreinte de démonstration en mode live. Une erreur fournisseur ne produit aucun verdict fictif de remplacement. Les appels dépendent des quotas et de la disponibilité Public AI.
+The API key stays on the server: never put it in Git or an `EXPO_PUBLIC_*` variable. The server rejects the demo fingerprint key in live mode. Provider failures do not produce a fabricated fallback verdict. Calls depend on Public AI availability and quotas.
 
-### 4. Expo Go sur iPhone ou Android
+### 4. Expo Go on iPhone or Android
 
-Dans `mobile`, copier `.env.example` vers `.env` s’il n’existe pas, puis définir :
+In `mobile`, copy `.env.example` to `.env` if it does not already exist, then set:
 
 ```dotenv
-EXPO_PUBLIC_API_URL=http://ADRESSE_IP_DU_PC:8080
+EXPO_PUBLIC_API_URL=http://YOUR_PC_IP:8080
 ```
 
-Depuis ce dossier :
+From that directory, run:
 
 ```sh
 npx expo start --lan --clear
 ```
 
-Scanner le QR code avec Expo Go compatible SDK 58. PC et téléphone doivent être sur le même réseau ; `localhost` sur un téléphone désigne le téléphone. Autoriser l’accès au réseau local et, si nécessaire, les ports 8080/8081 sur le réseau privé. Si Expo exige une connexion, utiliser `npx expo login` et le même compte dans Expo Go pour cette session. Pour les tests d’équipe sans compte commun, préférer le navigateur sur 8082.
+Scan the QR code using an Expo Go version compatible with SDK 58. The computer and phone must be on the same network; `localhost` on a phone refers to the phone itself. Allow local network access and, if necessary, ports 8080/8081 on the private network. If Expo requires authentication, run `npx expo login` and use the same account in Expo Go for that session. For team testing without a shared account, use the browser interface on port 8082.
 
-## Démonstration au jury
+## Jury demonstration
 
-1. Choisir une langue et coller : `Urgent: pay CHF 1.90 at https://parcel-demo.example/pay to release your parcel.`
-2. Consentir à l’analyse, lire le verdict, les signaux et les recommandations.
-3. Importer une capture de ce texte, vérifier le texte extrait et autoriser séparément l’analyse IA.
-4. En mode **demo**, signaler volontairement l’exemple avec un canton facultatif, puis consulter les alertes et statistiques.
-5. Pour évaluer des exemples avec Apertus sans créer de faux signalements, utiliser **Tests d’équipe**.
+1. Choose a language and paste: `Urgent: pay CHF 1.90 at https://parcel-demo.example/pay to release your parcel.`
+2. Consent to analysis and review the verdict, detected signals and recommendations.
+3. Import a screenshot of this text, review the extracted text and separately consent to AI analysis.
+4. In **demo** mode, voluntarily report the example with an optional canton, then view alerts and statistics.
+5. To evaluate examples with Apertus without creating false community reports, use **Team tests**.
 
-Le domaine `.example` est fictif et n’est jamais visité. Les données synthétiques sont identifiées et séparées du mode live.
+The `.example` domain is fictional and is never visited. Synthetic data is labeled and kept separate from live mode.
 
-Pour activer la bibliothèque, définir un autre secret aléatoire d’au moins 32 caractères dans `TEAM_LIBRARY_TOKEN`, puis recréer le backend. Chaque membre saisit ce code dans l’app. Le stockage partagé et l’envoi à l’IA demandent deux consentements distincts.
+To enable the private library, set a separate random secret of at least 32 characters in `TEAM_LIBRARY_TOKEN`, then recreate the backend. Each team member enters this code in the app. Shared storage and sending text to the AI require separate consent.
 
-## Architecture et documentation
+## Architecture and documentation
 
 ```text
-backend/       API Spring Boot, OCR, IA, persistance et tests
-mobile/        Application Expo / TypeScript et tests d’interface
-docs/          Architecture, API, sécurité et validation
-scripts/       Utilitaires de démonstration PowerShell
-compose.yaml   Backend et PostgreSQL
-.env.example   Configuration serveur sans secret réel
+backend/       Spring Boot API, OCR, AI, persistence and tests
+mobile/        Expo / TypeScript application and UI tests
+docs/          Architecture, API, security and validation
+scripts/       PowerShell demonstration utilities
+compose.yaml   Backend and PostgreSQL services
+.env.example   Server configuration without real secrets
 ```
 
-- [Architecture et flux de données](docs/ARCHITECTURE.md)
-- [Référence des API et sécurité](docs/REFERENCE.md)
-- [Tests, résultats et limites](docs/VALIDATION.md)
-- [Préparer le dépôt privé pour le jury](docs/REPOSITORY.md)
-- [Swagger local](http://localhost:8080/swagger-ui.html) · [OpenAPI JSON](http://localhost:8080/v3/api-docs)
+- [Architecture and data flows](docs/ARCHITECTURE.md)
+- [API and security reference](docs/REFERENCE.md)
+- [Tests, results and limitations](docs/VALIDATION.md)
+- [Preparing the private repository for the jury](docs/REPOSITORY.md)
+- [Local Swagger UI](http://localhost:8080/swagger-ui.html) · [OpenAPI JSON](http://localhost:8080/v3/api-docs)
 
-## Commandes utiles
+## Useful commands
 
-| Action | Commande / dossier |
+| Action | Command / directory |
 |---|---|
-| Arrêter sans effacer la base | `docker compose down` à la racine |
-| Reconstruire le backend | `docker compose up -d --build backend` |
-| Actualiser le web | `npm run team:build` dans `mobile`, puis recharger |
-| Vérifier le mobile | `npm run typecheck` puis `npm test` dans `mobile` |
-| Tester le backend | `mvnw.cmd verify` (Windows) ou `sh mvnw verify` (macOS/Linux), dans `backend`, avec Java 21 |
-| Exporter les plateformes | `npx expo export --platform all --max-workers 2` dans `mobile` |
+| Stop services without deleting the database | `docker compose down` at the repository root |
+| Rebuild the backend | `docker compose up -d --build backend` |
+| Update the web interface | `npm run team:build` in `mobile`, then reload |
+| Check the mobile app | `npm run typecheck`, then `npm test` in `mobile` |
+| Test the backend | `mvnw.cmd verify` (Windows) or `sh mvnw verify` (macOS/Linux), in `backend`, with Java 21 |
+| Export all platforms | `npx expo export --platform all --max-workers 2` in `mobile` |
 
-Les données PostgreSQL sont dans un volume Docker et ne font pas partie du dépôt. Éviter `docker compose down -v` si elles doivent être conservées.
+PostgreSQL data is stored in a Docker volume and is not part of the repository. Avoid `docker compose down -v` if you need to preserve it.
 
-## Limites du MVP
+## MVP limitations
 
-Le masquage est heuristique et demande une relecture. Une analyse n’est pas une preuve de fraude ou de sécurité. Les liens suspects ne sont pas visités et les pièces jointes ne sont pas exécutées, mais aucun parseur ne garantit l’innocuité de tout fichier : manipuler les originaux réels dans un environnement isolé.
+Masking is heuristic and requires human review. An assessment is not proof of fraud or safety. Suspicious links are never visited and attachments are never executed, but no parser guarantees that every file is harmless: handle genuine samples in an isolated environment.
 
-L’email est importé manuellement ; le webhook nécessite une passerelle externe et aucune boîte mail n’est connectée. L’aide ouvre des ressources officielles, sans expert intégré. Les alertes ne sont pas des notifications push. La carte est illustrative ; les signalements ne représentent ni des victimes uniques ni des fraudes vérifiées.
+Email import is manual; the webhook requires an external gateway and no mailbox is connected. The help screen opens official resources and does not include a live expert service. Alerts are not push notifications. The map is illustrative; reports do not represent unique victims or verified fraud cases.
 
-Ce déploiement HTTP est destiné à un réseau de confiance. Un lancement public nécessite notamment HTTPS, authentification, modération et revue de sécurité. Les traductions, surtout le romanche, demandent une relecture humaine.
+This HTTP deployment is intended for a trusted network. A public launch requires HTTPS, authentication, moderation and a security review, among other measures. Translations, especially Romansh, require human review.
 
-## Technologies
+## Technology stack
 
 Java 21 · Spring Boot 3.5.9 · Spring AI 1.1.2 · Maven 3.9.9 · PostgreSQL 17.7 · Flyway · Tess4J 5.11.0 / Lept4J 1.16.1 · Tesseract via Docker · Angus Mail 2.0.4 · jsoup 1.21.2 · Expo 58.1.1 · React Native 0.88.1 · TypeScript.
 
-Versions fixées dans les POM et `mobile/package-lock.json`. Les modules natifs du mobile sont compatibles Expo Go.
+Versions are pinned in the POM files and `mobile/package-lock.json`. The mobile native modules are compatible with Expo Go.
