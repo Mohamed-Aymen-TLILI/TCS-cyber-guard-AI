@@ -29,6 +29,7 @@ for(const [risk,label] of [['HIGH','Very likely a scam'],['MEDIUM','Use caution'
   await expect(page.getByRole('heading',{name:label!,exact:true})).toBeVisible();
   await expect(page.getByText('An assessment, not a certainty.',{exact:true})).toBeVisible();
   if(risk!=='HIGH')await expect(page.getByText('No similar community reports yet.',{exact:true})).toBeVisible();
+  if(risk==='HIGH')await expect(page.getByTestId('analysis-result')).toHaveCSS('background-color','rgb(185, 35, 24)');
   if(risk==='HIGH')await page.screenshot({path:'test-results/vigie-result-demo.png'});
   await page.getByRole('button',{name:'Why this result?',exact:true}).click();await expect(page.getByText('Detected signals',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Report to protect others',exact:true}).click();

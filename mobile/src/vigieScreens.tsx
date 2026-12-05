@@ -47,7 +47,7 @@ type ResultProps={t:Translate;result:Result;busy:boolean;reported:boolean;canton
 export function VigieResult({t,result,busy,reported,canton,onCanton,consent,onConsent,onReport,onBack,onHelp}:ResultProps){
  const [expanded,setExpanded]=useState(false);const [sharing,setSharing]=useState(false);
  const primary=result.recommendations[0]||'VERIFY_OFFICIAL_CHANNEL';
- return <View style={{backgroundColor:riskColor(result.risk)}}>
+ return <View testID="analysis-result" style={{backgroundColor:riskColor(result.risk)}}>
   <View style={v.resultHero}>
    <Pressable accessibilityRole="button" accessibilityLabel={t('cancel')} disabled={busy} onPress={onBack} style={v.resultBack}><Icon name="chevron-back" color="white" size={24}/></Pressable>
    <Text style={v.resultEyebrow}>{t('result')}</Text>

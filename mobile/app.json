@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name":"TCS Shield AI", "slug":"tcs-cyber-guard-ai", "version":"0.1.0",
+    "name":"CYBERGUARD", "slug":"tcs-cyber-guard-ai", "version":"0.1.0",
     "orientation":"portrait", "userInterfaceStyle":"light",
     "ios":{"supportsTablet":true,"bundleIdentifier":"ch.hackathon.tcsshield"},
     "android":{"package":"ch.hackathon.tcsshield"},
-    "web":{"name":"TCS Shield AI"}
+    "web":{"name":"CYBERGUARD"}
   }
 }
