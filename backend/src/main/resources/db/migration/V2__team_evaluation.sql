@@ -1,0 +1,18 @@
+CREATE TABLE test_example (
+    id UUID PRIMARY KEY,
+    text VARCHAR(12000) NOT NULL,
+    language VARCHAR(2) NOT NULL,
+    origin VARCHAR(20) NOT NULL CHECK (origin IN ('SYNTHETIC','TCS_REDACTED','OTHER_REDACTED')),
+    expected VARCHAR(10) NOT NULL CHECK (expected IN ('SCAM','LEGITIMATE','UNCERTAIN')),
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE test_run (
+    id UUID PRIMARY KEY,
+    example_id UUID NOT NULL REFERENCES test_example(id) ON DELETE CASCADE,
+    risk VARCHAR(10),
+    confidence DOUBLE PRECISION,
+    source VARCHAR(10) NOT NULL CHECK (source IN ('DEMO','APERTUS')),
+    error_code VARCHAR(40),
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX test_run_example ON test_run(example_id,created_at);

@@ -1,0 +1,45 @@
+name: tcs-cyber-guard-ai
+services:
+  db:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: cyberguard
+      POSTGRES_USER: cyberguard
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-local-dev-only}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyberguard -d cyberguard"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/cyberguard
+      DATABASE_USER: cyberguard
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-local-dev-only}
+      AI_MODE: ${AI_MODE:-demo}
+      PUBLICAI_API_KEY: ${PUBLICAI_API_KEY:-not-configured}
+      PUBLICAI_BASE_URL: ${PUBLICAI_BASE_URL:-https://api.publicai.co/v1}
+      PUBLICAI_MODEL: ${PUBLICAI_MODEL:-swiss-ai/apertus-v1.5-8b}
+      PUBLICAI_USER_AGENT: ${PUBLICAI_USER_AGENT:-TCS-cyber-guard-AI/0.1 Lausanne-Hackathon}
+      FINGERPRINT_KEY: ${FINGERPRINT_KEY:-synthetic-demo-only-not-for-production}
+      EMAIL_GATEWAY_TOKEN: ${EMAIL_GATEWAY_TOKEN:-}
+      EMAIL_FORWARD_ADDRESS: ${EMAIL_FORWARD_ADDRESS:-}
+      TEAM_LIBRARY_TOKEN: ${TEAM_LIBRARY_TOKEN:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081,http://localhost:19006}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 1g
+    cpus: 2
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+volumes:
+  postgres_data:

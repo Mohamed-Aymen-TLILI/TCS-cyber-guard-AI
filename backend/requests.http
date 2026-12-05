@@ -1,0 +1,32 @@
+### IntelliJ HTTP Client — start the backend first (demo or live)
+GET http://localhost:8080/api/health
+
+### Text analysis; the example domain is reserved and is never visited
+POST http://localhost:8080/api/analyze/text
+Content-Type: application/json
+
+{"text":"Urgent: pay CHF 1.90 at https://parcel-demo.example/pay to release your parcel.","language":"fr","consent":true}
+
+### URL analysis
+POST http://localhost:8080/api/analyze/url
+Content-Type: application/json
+
+{"url":"https://parcel-demo.example/pay","language":"en","consent":true}
+
+### Phone analysis: expect uncertainty without message context
+POST http://localhost:8080/api/analyze/phone
+Content-Type: application/json
+
+{"phone":"+41 00 000 00 00","language":"fr","consent":true}
+
+### Community statistics (optional from/to YYYY-MM-DD, urgency, canton)
+GET http://localhost:8080/api/statistics?urgency=HIGH&canton=VD
+
+### Early warnings
+GET http://localhost:8080/api/alerts
+
+### Correlated patterns
+GET http://localhost:8080/api/campaigns
+
+### OpenAPI JSON
+GET http://localhost:8080/v3/api-docs

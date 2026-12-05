@@ -1,0 +1,56 @@
+spring:
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  application:
+    name: TCS-cyber-guard-AI
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/cyberguard}
+    username: ${DATABASE_USER:cyberguard}
+    password: ${DATABASE_PASSWORD:local-dev-only}
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
+      file-size-threshold: 9MB
+  ai:
+    openai:
+      api-key: ${PUBLICAI_API_KEY:not-configured}
+      base-url: ${PUBLICAI_BASE_URL:https://api.publicai.co/v1}
+      chat:
+        completions-path: /chat/completions
+        options:
+          model: ${PUBLICAI_MODEL:swiss-ai/apertus-v1.5-8b}
+          temperature: 0.1
+          max-tokens: 650
+      custom-headers:
+        User-Agent: ${PUBLICAI_USER_AGENT:TCS-cyber-guard-AI/0.1 Lausanne-Hackathon}
+    retry:
+      max-attempts: 1
+    chat:
+      observations:
+        log-prompt: false
+        log-completion: false
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  tomcat:
+    max-http-form-post-size: 9MB
+    max-swallow-size: 9MB
+app:
+  tests:
+    token: ${TEAM_LIBRARY_TOKEN:}
+  ai-mode: ${AI_MODE:live}
+  fingerprint-key: ${FINGERPRINT_KEY:}
+  cors-origins: ${CORS_ORIGINS:http://localhost:8081,http://localhost:19006}
+  email:
+    token: ${EMAIL_GATEWAY_TOKEN:}
+    address: ${EMAIL_FORWARD_ADDRESS:}
+  ocr:
+    datapath: ${TESSDATA_PREFIX:/usr/share/tesseract-ocr/5/tessdata}
+    languages: ${OCR_LANGUAGES:eng+fra+deu+ita}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

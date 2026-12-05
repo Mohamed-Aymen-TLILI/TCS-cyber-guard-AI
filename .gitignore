@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+**/target/
+**/node_modules/
+**/.expo/
+**/dist/
+**/dist-team/
+**/dist-native/
+.tools/
+.idea/
+*.iml
+*.log
+test-results/
+playwright-report/
+
+# Real TCS scam samples and raw emails must stay out of the application repository.
+Phish-Samples.zip
+Phish-Samples/
+Sent-to-TCS.zip
+Sent-to-TCS/
+Sent-to-Members/
+samples-private/
+*.eml
+*.msg
